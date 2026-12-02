@@ -1,0 +1,311 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'somprakashm220@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity validators
+    function isValidUser(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'name', 'email', 'role', 'plan', 'adsRemoved',
+        'dailyUsed', 'bonusCredits', 'lastResetDate', 'favorites',
+        'referralCode', 'referredCount', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'name', 'email', 'role', 'plan', 'adsRemoved',
+        'dailyUsed', 'bonusCredits', 'lastResetDate', 'favorites',
+        'referralCode', 'referredCount', 'createdAt', 'updatedAt'
+      ])
+      && data.uid is string && data.uid == userId && isValidId(data.uid)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+      && data.role is string && data.role in ['user', 'admin']
+      && data.plan is string && data.plan in ['free', 'ad_free', 'pro']
+      && data.adsRemoved is bool
+      && data.dailyUsed is int && data.dailyUsed >= 0 && data.dailyUsed <= 100000
+      && data.bonusCredits is int && data.bonusCredits >= 0 && data.bonusCredits <= 100000
+      && data.lastResetDate is string && data.lastResetDate.size() == 10
+      && data.favorites is list && data.favorites.size() <= 30
+      && (data.favorites.size() == 0 || data.favorites[0] is string)
+      && data.referralCode is string && data.referralCode.size() >= 4 && data.referralCode.size() <= 24
+      && data.referredCount is int && data.referredCount >= 0 && data.referredCount <= 100000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidHistory(data, userId) {
+      return data.keys().hasAll(['userId', 'toolId', 'toolTitle', 'prompt', 'output', 'createdAt'])
+      && data.keys().hasOnly(['userId', 'toolId', 'toolTitle', 'prompt', 'output', 'createdAt'])
+      && data.userId is string && data.userId == userId && isValidId(data.userId)
+      && data.toolId is string && data.toolId.size() >= 1 && data.toolId.size() <= 80
+      && data.toolTitle is string && data.toolTitle.size() >= 1 && data.toolTitle.size() <= 100
+      && data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 4000
+      && data.output is string && data.output.size() >= 1 && data.output.size() <= 40000
+      && data.createdAt is timestamp;
+    }
+
+    function isValidChat(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'messages', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['userId', 'title', 'messages', 'createdAt', 'updatedAt'])
+      && data.userId is string && data.userId == userId && isValidId(data.userId)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+      && data.messages is list && data.messages.size() <= 100
+      && (data.messages.size() == 0 || data.messages[0] is map)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidDocument(data, userId) {
+      return data.keys().hasAll(['userId', 'fileName', 'fileSizeBytes', 'question', 'analysis', 'createdAt'])
+      && data.keys().hasOnly(['userId', 'fileName', 'fileSizeBytes', 'question', 'analysis', 'createdAt'])
+      && data.userId is string && data.userId == userId && isValidId(data.userId)
+      && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200
+      && data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 20000000
+      && data.question is string && data.question.size() >= 1 && data.question.size() <= 1000
+      && data.analysis is string && data.analysis.size() >= 1 && data.analysis.size() <= 40000
+      && data.createdAt is timestamp;
+    }
+
+    function isValidOrder(data, userId) {
+      return data.keys().hasAll(['userId', 'plan', 'billingCycle', 'amountInr', 'amountUsd', 'paymentMethod', 'status', 'createdAt'])
+      && data.keys().hasOnly(['userId', 'plan', 'billingCycle', 'amountInr', 'amountUsd', 'paymentMethod', 'status', 'createdAt'])
+      && data.userId is string && data.userId == userId && isValidId(data.userId)
+      && data.plan is string && data.plan in ['ad_free', 'pro']
+      && data.billingCycle is string && data.billingCycle in ['monthly', 'lifetime']
+      && data.amountInr is number && data.amountInr > 0 && data.amountInr <= 1000000
+      && data.amountUsd is number && data.amountUsd > 0 && data.amountUsd <= 100000
+      && data.paymentMethod is string && data.paymentMethod in ['upi', 'google_play', 'card']
+      && data.status is string && data.status == 'paid'
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAdCampaign(data) {
+      return data.keys().hasAll([
+        'sponsor', 'headline', 'subtext', 'ctaText', 'targetUrl',
+        'badgeText', 'accentHex', 'active', 'impressions', 'clicks', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'sponsor', 'headline', 'subtext', 'ctaText', 'targetUrl',
+        'badgeText', 'accentHex', 'active', 'impressions', 'clicks', 'createdAt'
+      ])
+      && data.sponsor is string && data.sponsor.size() >= 1 && data.sponsor.size() <= 60
+      && data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 140
+      && data.subtext is string && data.subtext.size() <= 240
+      && data.ctaText is string && data.ctaText.size() >= 1 && data.ctaText.size() <= 40
+      && data.targetUrl is string && data.targetUrl.size() >= 4 && data.targetUrl.size() <= 300
+      && data.badgeText is string && data.badgeText.size() >= 1 && data.badgeText.size() <= 30
+      && data.accentHex is string && data.accentHex.size() >= 4 && data.accentHex.size() <= 16
+      && data.active is bool
+      && data.impressions is int && data.impressions >= 0
+      && data.clicks is int && data.clicks >= 0
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll([
+        'globalAdsEnabled', 'freeDailyLimit', 'adFreeDailyLimit',
+        'adFreeMonthlyInr', 'adFreeLifetimeInr', 'proMonthlyInr', 'proLifetimeInr',
+        'packageName', 'sha256Fingerprint', 'admobBannerId', 'admobInterstitialId',
+        'playBillingSkuAdFree', 'playBillingSkuPro', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'globalAdsEnabled', 'freeDailyLimit', 'adFreeDailyLimit',
+        'adFreeMonthlyInr', 'adFreeLifetimeInr', 'proMonthlyInr', 'proLifetimeInr',
+        'packageName', 'sha256Fingerprint', 'admobBannerId', 'admobInterstitialId',
+        'playBillingSkuAdFree', 'playBillingSkuPro', 'updatedAt'
+      ])
+      && data.globalAdsEnabled is bool
+      && data.freeDailyLimit is int && data.freeDailyLimit >= 1 && data.freeDailyLimit <= 10000
+      && data.adFreeDailyLimit is int && data.adFreeDailyLimit >= 1 && data.adFreeDailyLimit <= 100000
+      && data.adFreeMonthlyInr is int && data.adFreeMonthlyInr >= 1 && data.adFreeMonthlyInr <= 100000
+      && data.adFreeLifetimeInr is int && data.adFreeLifetimeInr >= 1 && data.adFreeLifetimeInr <= 500000
+      && data.proMonthlyInr is int && data.proMonthlyInr >= 1 && data.proMonthlyInr <= 100000
+      && data.proLifetimeInr is int && data.proLifetimeInr >= 1 && data.proLifetimeInr <= 500000
+      && data.packageName is string && data.packageName.size() >= 3 && data.packageName.size() <= 120
+      && data.sha256Fingerprint is string && data.sha256Fingerprint.size() <= 200
+      && data.admobBannerId is string && data.admobBannerId.size() <= 120
+      && data.admobInterstitialId is string && data.admobInterstitialId.size() <= 120
+      && data.playBillingSkuAdFree is string && data.playBillingSkuAdFree.size() <= 80
+      && data.playBillingSkuPro is string && data.playBillingSkuPro.size() <= 80
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['userId', 'category', 'message', 'createdAt'])
+      && data.keys().hasOnly(['userId', 'category', 'message', 'createdAt'])
+      && data.userId is string && isValidId(data.userId)
+      && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+      && data.message is string && data.message.size() >= 3 && data.message.size() <= 2000
+      && data.createdAt is timestamp;
+    }
+
+    // Connection check doc
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admin marker docs
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    // Users collection (PII isolated to owner & admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().role == 'user' || isAdmin());
+      allow update: if isValidId(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'plan', 'adsRemoved', 'dailyUsed', 'bonusCredits',
+              'lastResetDate', 'favorites', 'referredCount', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin();
+
+      match /history/{historyId} {
+        allow get: if isValidId(historyId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) && resource.data.userId == request.auth.uid) || isAdmin();
+        allow create: if isValidId(historyId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidHistory(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow delete: if isValidId(historyId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /chats/{chatId} {
+        allow get: if isValidId(chatId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) && resource.data.userId == request.auth.uid) || isAdmin();
+        allow create: if isValidId(chatId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidChat(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(chatId)
+          && (isOwner(userId) || isAdmin())
+          && isValidChat(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'messages', 'updatedAt']);
+        allow delete: if isValidId(chatId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /documents/{docId} {
+        allow get: if isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) && resource.data.userId == request.auth.uid) || isAdmin();
+        allow create: if isValidId(docId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidDocument(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow delete: if isValidId(docId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /orders/{orderId} {
+        allow get: if isValidId(orderId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) && resource.data.userId == request.auth.uid) || isAdmin();
+        allow create: if isValidId(orderId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidOrder(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if isValidId(orderId)
+          && isAdmin()
+          && isValidOrder(incoming(), userId)
+          && incoming().createdAt == existing().createdAt;
+      }
+    }
+
+    // Admin collection-group read access for orders
+    match /{path=**}/orders/{orderId} {
+      allow get, list: if isAdmin();
+    }
+
+    // Sponsored ads collection
+    match /ads/{adId} {
+      allow get: if isValidId(adId) && (existing().active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isValidId(adId)
+        && isAdmin()
+        && isValidAdCampaign(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(adId)
+        && isValidAdCampaign(incoming())
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin() ||
+          (
+            isVerified()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['impressions'])
+            && incoming().impressions == existing().impressions + 1
+          ) ||
+          (
+            isVerified()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['clicks'])
+            && incoming().clicks == existing().clicks + 1
+          )
+        );
+      allow delete: if isValidId(adId) && isAdmin();
+    }
+
+    // Global config
+    match /config/app {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && isValidAppConfig(incoming())
+        && incoming().updatedAt == request.time;
+    }
+
+    // Feedback submissions
+    match /feedback/{feedbackId} {
+      allow get: if isValidId(feedbackId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(feedbackId)
+        && isVerified()
+        && isValidFeedback(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(feedbackId) && isAdmin();
+    }
+  }
+}

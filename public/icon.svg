@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A153E"/>
+      <stop offset="50%" stop-color="#2E1B69"/>
+      <stop offset="100%" stop-color="#0B0F1F"/>
+    </linearGradient>
+    <linearGradient id="head" x1="156" y1="120" x2="356" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="176" y1="196" x2="336" y2="276" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Antenna -->
+  <rect x="246" y="76" width="20" height="44" rx="10" fill="#94A3B8"/>
+  <circle cx="256" cy="70" r="18" fill="#38BDF8"/>
+  <!-- Robot Head -->
+  <rect x="132" y="118" width="248" height="190" rx="64" fill="url(#head)"/>
+  <!-- Ear Pods -->
+  <rect x="104" y="178" width="32" height="72" rx="16" fill="#6366F1"/>
+  <rect x="376" y="178" width="32" height="72" rx="16" fill="#6366F1"/>
+  <!-- Visor -->
+  <rect x="164" y="158" width="184" height="108" rx="36" fill="#0F172A"/>
+  <!-- Eyes -->
+  <path d="M204 206 C204 192 224 192 224 206" stroke="#38BDF8" stroke-width="14" stroke-linecap="round"/>
+  <path d="M288 206 C288 192 308 192 308 206" stroke="#38BDF8" stroke-width="14" stroke-linecap="round"/>
+  <path d="M236 236 Q256 250 276 236" stroke="#A78BFA" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Body / AI Badge -->
+  <rect x="166" y="324" width="180" height="106" rx="44" fill="url(#head)"/>
+  <rect x="206" y="346" width="100" height="58" rx="18" fill="url(#accent)"/>
+  <text x="256" y="385" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="34" fill="#FFFFFF">AI</text>
+</svg>

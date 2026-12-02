@@ -1,0 +1,6 @@
+{
+  "name": "AI Tool Hub",
+  "description": "All powerful AI tools under one roof — AI chat, writing, coding, PDF documents, and ad-supported or ad-free Pro access ready for Google Play Store.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

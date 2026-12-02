@@ -1,0 +1,152 @@
+{
+  "users": [
+    {
+      "id": "usr_admin_owner",
+      "name": "Somprakash (Admin)",
+      "email": "somprakashm220@gmail.com",
+      "role": "admin",
+      "passwordHash": "09db3648e39ecdcf139a0f0f2006ada7:b3e24e4fc9e10e5959aed1798ee30845f5639d2146db0c0fe5a57a2fc9de35f3dbfff46a99b01a855ddb52bc4cb86057780cd61082570497e28ae4696734f9d0",
+      "plan": "pro",
+      "adsRemoved": true,
+      "dailyUsed": 1,
+      "bonusCredits": 0,
+      "lastResetDate": "2026-12-02",
+      "favorites": [
+        "ai-chat",
+        "ai-text-generator",
+        "ai-code-explainer"
+      ],
+      "referralCode": "ADMIN01",
+      "referredCount": 3,
+      "createdAt": "2026-11-27T15:18:24.643Z"
+    },
+    {
+      "id": "usr_aman_demo",
+      "name": "Aman",
+      "email": "aman@aitoolhub.app",
+      "passwordHash": "0e97c43508eea8ab44ecbeef91cd84de:5cad172de21c3ee7a25bed5dd374c51e8a32c200acf13f06a25647914056cf3142fe887efe5418b907af017c6bc01983a12c52bc1dfbb317154c40112eae0b24",
+      "plan": "free",
+      "adsRemoved": false,
+      "dailyUsed": 2,
+      "bonusCredits": 0,
+      "lastResetDate": "2026-12-02",
+      "favorites": [],
+      "referralCode": "AMAN2026",
+      "referredCount": 1,
+      "createdAt": "2026-11-29T14:51:30.466Z",
+      "role": "user"
+    }
+  ],
+  "history": [
+    {
+      "id": "hist_1",
+      "userId": "usr_aman_demo",
+      "toolId": "ai-text-generator",
+      "toolTitle": "AI Text Generator",
+      "prompt": "Write a blog intro on AI productivity tools for creators",
+      "output": "### Why Creators Are Switching to Unified AI Workspaces\n\nModern creators juggle research, drafting, editing, and localization across a dozen browser tabs. Bringing writing, summarization, coding, and document analysis into one fast workspace eliminates context-switching and turns rough ideas into publishable drafts in seconds.",
+      "createdAt": "2026-12-02T14:33:30.466Z"
+    },
+    {
+      "id": "hist_2",
+      "userId": "usr_aman_demo",
+      "toolId": "ai-summarizer",
+      "toolTitle": "AI Summarizer",
+      "prompt": "Summarize mobile PWA Play Store publishing requirements",
+      "output": "**TL;DR:** You can ship a full-stack web app on Google Play Store using Trusted Web Activity (TWA).\n\n- **Installable Manifest:** Include 192px, 512px, and maskable icons plus `standalone` display.\n- **Digital Asset Links:** Host `/.well-known/assetlinks.json` matching your Android package name and signing SHA-256.\n- **Monetization:** Pair ad-supported free tiers with Play Billing or UPI/Card upgrades to remove ads.",
+      "createdAt": "2026-12-02T13:46:30.466Z"
+    },
+    {
+      "id": "hist_3",
+      "userId": "usr_aman_demo",
+      "toolId": "ai-code-explainer",
+      "toolTitle": "AI Code Explainer",
+      "prompt": "Explain debounce function in TypeScript",
+      "output": "A **debounce** wrapper delays running an expensive callback (like live search) until the user pauses typing for `ms` milliseconds. Every new keystroke clears the previous timer and schedules a fresh one.",
+      "createdAt": "2026-12-02T11:51:30.466Z"
+    }
+  ],
+  "chats": [
+    {
+      "id": "chat_default",
+      "userId": "usr_aman_demo",
+      "title": "App Launch & Monetization Plan",
+      "messages": [
+        {
+          "id": "msg_1",
+          "role": "user",
+          "content": "How should I launch AI Tool Hub on Play Store with ads and paid ad removal?",
+          "createdAt": "2026-12-02T14:11:30.466Z"
+        },
+        {
+          "id": "msg_2",
+          "role": "assistant",
+          "content": "Here is the cleanest launch blueprint:\n\n1. **Free Ad-Supported Tier**: Give users 10 daily credits with lightweight banner ads and optional rewarded ads (+3 bonus credits).\n2. **Low-Friction Ad Removal Pass**: Offer a dedicated **Ad-Free Pass** (₹99 / $1.99) alongside **Pro Unlimited** (₹299 / $4.99) so users who simply hate ads convert easily.\n3. **Play Store Packaging (TWA)**: Package your live HTTPS URL with Bubblewrap or PWABuilder, and configure `/.well-known/assetlinks.json` right from the **Dashboard** tab.",
+          "createdAt": "2026-12-02T14:12:30.466Z"
+        }
+      ],
+      "updatedAt": "2026-12-02T14:12:30.466Z"
+    }
+  ],
+  "documents": [],
+  "ads": [
+    {
+      "id": "ad_semrush",
+      "sponsor": "SEMRUSH",
+      "headline": "Grow Your Traffic With Powerful SEO Tools",
+      "subtext": "Keyword research, site audits, and competitor insights in one dashboard.",
+      "ctaText": "Try For Free",
+      "targetUrl": "https://www.semrush.com",
+      "badgeText": "Sponsored",
+      "accentHex": "#F97316",
+      "impressions": 124,
+      "clicks": 9,
+      "active": true
+    },
+    {
+      "id": "ad_cloudstack",
+      "sponsor": "CLOUDNODE",
+      "headline": "Deploy Node.js & Android Backends in 30 Seconds",
+      "subtext": "Auto-scaling containers, managed SSL, and global edge routing.",
+      "ctaText": "Start Free",
+      "targetUrl": "https://cloud.google.com/run",
+      "badgeText": "Sponsored",
+      "accentHex": "#0EA5E9",
+      "impressions": 90,
+      "clicks": 5,
+      "active": true
+    },
+    {
+      "id": "ad_playconsole",
+      "sponsor": "APPGROWTH",
+      "headline": "Boost Google Play Store Downloads With ASO",
+      "subtext": "Optimize screenshots, localized descriptions, and conversion funnels.",
+      "ctaText": "Explore ASO",
+      "targetUrl": "https://play.google.com/console",
+      "badgeText": "Sponsored",
+      "accentHex": "#8B5CF6",
+      "impressions": 68,
+      "clicks": 4,
+      "active": true
+    }
+  ],
+  "orders": [],
+  "feedback": [],
+  "playStore": {
+    "packageName": "com.aitoolhub.app",
+    "sha256Fingerprint": "AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99",
+    "admobBannerId": "ca-app-pub-3940256099942544/6300978111",
+    "admobInterstitialId": "ca-app-pub-3940256099942544/1033173712",
+    "playBillingSkuAdFree": "ad_free_pass_monthly",
+    "playBillingSkuPro": "pro_unlimited_monthly"
+  },
+  "settings": {
+    "globalAdsEnabled": true,
+    "freeDailyLimit": 10,
+    "adFreeDailyLimit": 30,
+    "adFreeMonthlyInr": 99,
+    "adFreeLifetimeInr": 499,
+    "proMonthlyInr": 299,
+    "proLifetimeInr": 1999
+  }
+}

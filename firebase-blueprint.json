@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered user profile, plan status, daily quota, favorites, and referral details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "plan": { "type": "string", "enum": ["free", "ad_free", "pro"] },
+        "adsRemoved": { "type": "boolean" },
+        "dailyUsed": { "type": "integer" },
+        "bonusCredits": { "type": "integer" },
+        "lastResetDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "favorites": { "type": "array", "description": "Up to 30 tool IDs" },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "referredCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "plan", "adsRemoved", "dailyUsed", "bonusCredits", "lastResetDate", "favorites", "referralCode", "referredCount", "createdAt", "updatedAt"]
+    },
+    "HistoryEntry": {
+      "title": "HistoryEntry",
+      "description": "Saved AI generation record owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toolId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "toolTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "output": { "type": "string", "minLength": 1, "maxLength": 40000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "toolId", "toolTitle", "prompt", "output", "createdAt"]
+    },
+    "ChatThreadDoc": {
+      "title": "ChatThreadDoc",
+      "description": "Multi-turn AI chat conversation saved under a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "messages": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "messages", "createdAt", "updatedAt"]
+    },
+    "PdfDocumentEntry": {
+      "title": "PdfDocumentEntry",
+      "description": "Analyzed PDF document summary owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileSizeBytes": { "type": "integer" },
+        "question": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "analysis": { "type": "string", "minLength": 1, "maxLength": 40000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fileName", "fileSizeBytes", "question", "analysis", "createdAt"]
+    },
+    "BillingOrderDoc": {
+      "title": "BillingOrderDoc",
+      "description": "Completed upgrade / ad-removal payment receipt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "plan": { "type": "string", "enum": ["ad_free", "pro"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "lifetime"] },
+        "amountInr": { "type": "number" },
+        "amountUsd": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["upi", "google_play", "card"] },
+        "status": { "type": "string", "enum": ["paid"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "plan", "billingCycle", "amountInr", "amountUsd", "paymentMethod", "status", "createdAt"]
+    },
+    "AdCampaignDoc": {
+      "title": "AdCampaignDoc",
+      "description": "Sponsored ad campaign managed by admin and served to free users.",
+      "type": "object",
+      "properties": {
+        "sponsor": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subtext": { "type": "string", "maxLength": 240 },
+        "ctaText": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "targetUrl": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "badgeText": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "accentHex": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "active": { "type": "boolean" },
+        "impressions": { "type": "integer" },
+        "clicks": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sponsor", "headline", "subtext", "ctaText", "targetUrl", "badgeText", "accentHex", "active", "impressions", "clicks", "createdAt"]
+    },
+    "AppConfigDoc": {
+      "title": "AppConfigDoc",
+      "description": "Global pricing, daily limits, ad toggle, and Play Store TWA configuration.",
+      "type": "object",
+      "properties": {
+        "globalAdsEnabled": { "type": "boolean" },
+        "freeDailyLimit": { "type": "integer" },
+        "adFreeDailyLimit": { "type": "integer" },
+        "adFreeMonthlyInr": { "type": "integer" },
+        "adFreeLifetimeInr": { "type": "integer" },
+        "proMonthlyInr": { "type": "integer" },
+        "proLifetimeInr": { "type": "integer" },
+        "packageName": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "sha256Fingerprint": { "type": "string", "maxLength": 200 },
+        "admobBannerId": { "type": "string", "maxLength": 120 },
+        "admobInterstitialId": { "type": "string", "maxLength": 120 },
+        "playBillingSkuAdFree": { "type": "string", "maxLength": 80 },
+        "playBillingSkuPro": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["globalAdsEnabled", "freeDailyLimit", "adFreeDailyLimit", "adFreeMonthlyInr", "adFreeLifetimeInr", "proMonthlyInr", "proLifetimeInr", "packageName", "sha256Fingerprint", "admobBannerId", "admobInterstitialId", "playBillingSkuAdFree", "playBillingSkuPro", "updatedAt"]
+    },
+    "FeedbackEntry": {
+      "title": "FeedbackEntry",
+      "description": "User feedback submission.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "message": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, quota, plan tier, and favorites isolated to owner and admin."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/HistoryEntry" },
+      "description": "User AI generation history subcollection."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThreadDoc" },
+      "description": "User streaming chat threads subcollection."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/PdfDocumentEntry" },
+      "description": "User PDF analysis records subcollection."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/BillingOrderDoc" },
+      "description": "User billing orders subcollection."
+    },
+    "/ads/{adId}": {
+      "schema": { "$ref": "#/entities/AdCampaignDoc" },
+      "description": "Sponsored ad campaigns managed by admin."
+    },
+    "/config/app": {
+      "schema": { "$ref": "#/entities/AppConfigDoc" },
+      "description": "Global application settings, pricing, limits, and Play Store TWA metadata."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackEntry" },
+      "description": "User feedback submissions."
+    }
+  }
+}
