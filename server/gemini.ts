@@ -20,9 +20,19 @@ function getClient(): GoogleGenAI {
 const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 const FALLBACK_MODEL = 'gemini-2.5-flash';
 
+function supportsThinkingLevel(model: string): boolean {
+  return model.includes('gemini-3') || model.includes('gemini-4');
+}
+
 function isModelNotFoundError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
-  return msg.includes('404') || msg.toLowerCase().includes('not found') || msg.toLowerCase().includes('not supported');
+  const lower = msg.toLowerCase();
+  return (
+    msg.includes('404') ||
+    lower.includes('not found') ||
+    lower.includes('not supported') ||
+    lower.includes('not available')
+  );
 }
 
 export async function runToolGeneration(params: {
@@ -44,7 +54,9 @@ export async function runToolGeneration(params: {
       contents: `${params.prompt}${optionsSummary}`,
       config: {
         systemInstruction: params.systemInstruction,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        ...(supportsThinkingLevel(model)
+          ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+          : {}),
       },
     });
 
@@ -89,7 +101,9 @@ export async function runChatTurn(params: {
         config: {
           systemInstruction:
             'You are AI Tool Hub Assistant — helpful, concise, accurate, and formatting responses cleanly in Markdown.',
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          ...(supportsThinkingLevel(model)
+            ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+            : {}),
         },
       });
       let fullText = '';
@@ -120,7 +134,9 @@ export async function runChatTurn(params: {
       config: {
         systemInstruction:
           'You are AI Tool Hub Assistant — helpful, concise, accurate, and formatting responses cleanly in Markdown.',
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        ...(supportsThinkingLevel(model)
+          ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+          : {}),
       },
     });
 
@@ -166,7 +182,9 @@ export async function analyzePdfWithGemini(params: {
       config: {
         systemInstruction:
           'You are a careful PDF document analyst. Answer based on the attached PDF with clear Markdown sections and bullet points.',
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        ...(supportsThinkingLevel(model)
+          ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+          : {}),
       },
     });
 
